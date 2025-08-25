@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Editkaro.in – Portfolio</title>
+  <style>
+    :root{
+      --bg:#0b0b12;          /* dark background */
+      --card:#141424;
+      --muted:#9aa3af;
+      --text:#f6f7fb;
+      --brand:#ff4ecb;       /* pink accent */
+      --brand-2:#7c4dff;     /* violet accent */
+      --ring: 0 0 0 3px rgba(255,78,203,.25);
+      --radius: 18px;
+    }
+
+    /* Reset */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji';
+      background: radial-gradient(1200px 700px at 10% -10%, rgba(255,78,203,.15), transparent 60%),
+                  radial-gradient(1200px 700px at 110% 110%, rgba(124,77,255,.12), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+
+    .container{ width:min(1200px, 92%); margin-inline:auto; padding:28px 0 44px; }
+
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+      margin-top:8px; margin-bottom:18px;
+    }
+    .logo{
+      display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.3px; font-size:clamp(18px, 2.2vw, 22px)
+    }
+    .logo-mark{ width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,var(--brand),var(--brand-2)); display:grid; place-items:center; box-shadow:0 10px 30px rgba(255,78,203,.25)}
+    .logo-mark svg{width:22px; height:22px;fill:white}
+
+    .searchbar{ display:flex; align-items:center; gap:12px; flex:1; min-width:240px; }
+    .searchbar input{
+      width:100%; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); color:var(--text);
+      padding:12px 14px; border-radius:12px; outline:none;
+    }
+    .searchbar input:focus{ box-shadow: var(--ring); border-color:rgba(255,255,255,.18) }
+
+    .filters{ display:flex; gap:10px; flex-wrap:wrap; margin:18px 0 8px }
+    .chip{ padding:8px 12px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); color:#e9e9ef;
+      cursor:pointer; font-size:14px; user-select:none; transition:.18s transform, .18s background;
+    }
+    .chip:hover{ transform:translateY(-2px) }
+    .chip.active{ background:linear-gradient(135deg, rgba(255,78,203,.25), rgba(124,77,255,.22)); border-color:transparent }
+
+    .grid{ display:grid; grid-template-columns: repeat( auto-fill, minmax(240px, 1fr) ); gap:16px; margin-top:14px }
+
+    .card{
+      position:relative; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); overflow:hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      transition:.22s transform, .22s box-shadow;
+    }
+    .card:hover{ transform: translateY(-5px); box-shadow: 0 16px 40px rgba(255,78,203,.18) }
+
+    .thumb{ aspect-ratio:16/9; background:#0f0f18; display:grid; place-items:center; position:relative; overflow:hidden }
+    .thumb video, .thumb img{ width:100%; height:100%; object-fit:cover }
+    .thumb .play{ position:absolute; width:58px; height:58px; border-radius:50%; display:grid; place-items:center; backdrop-filter: blur(4px);
+      background: rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.2);
+    }
+    .thumb .play svg{ width:26px; height:26px; fill:white; margin-left:2px }
+
+    .content{ padding:12px 14px 16px }
+    .title{ font-weight:700; font-size:16px; margin:0 0 6px }
+    .meta{ display:flex; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--muted) }
+    .tag{ padding:2px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.14); font-size:11px }
+
+    .floating{ position:fixed; right:16px; bottom:16px; display:flex; flex-direction:column; gap:12px; z-index:1000 }
+    .fab{
+      width:52px; height:52px; border-radius:50%; display:grid; place-items:center; border:none; cursor:pointer; color:white;
+      background:linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow:0 10px 30px rgba(255,78,203,.4); transition:.18s transform
+    }
+    .fab:hover{ transform: translateY(-2px) }
+
+    /* Modal */
+    .modal{ position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; align-items:center; justify-content:center; padding:16px; z-index:1200 }
+    .modal.open{ display:flex }
+    .modal-card{ width:min(1000px, 96%); background:#000; border-radius:16px; overflow:hidden; border:1px solid rgba(255,255,255,.18) }
+    .modal-head{ display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); color:#e8e8ef }
+    .modal-body{ background:#000 }
+    .modal-body iframe, .modal-body video { width:100%; height:min(70vh, 70svh); display:block; }
+
+    /* Top nav and hero */
+    .hero{ margin:10px 0 22px; padding:16px; border-radius:22px; background:linear-gradient(120deg, rgba(255,78,203,.18), rgba(124,77,255,.16)); border:1px solid rgba(255,255,255,.12) }
+    .hero h1{ margin:0 0 8px; font-size:clamp(22px, 4.5vw, 38px) }
+    .hero p{ margin:0; color:#e7e7f6bf }
+
+    footer{ margin:40px 0 20px; color:var(--muted); font-size:14px; text-align:center }
+
+    a.btn{
+      display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:white; font-weight:600; padding:10px 14px; border-radius:12px;
+      background:linear-gradient(135deg,var(--brand),var(--brand-2)); border:1px solid rgba(255,255,255,.14)
+    }
+
+    /* Utility */
+    .hidden{ display:none !important }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo" title="Editkaro.in">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 4.5v10.9L12 22l-8-4.6V6.5L12 2zm0 2.2L6 6.4v7.4l6 3.4 6-3.4V6.4L12 4.2z"/></svg>
+        </div>
+        Editkaro<span style="opacity:.65">.in</span> — Portfolio
+      </div>
+      <div class="searchbar">
+        <input id="search" type="search" placeholder="Search videos, e.g., gaming, ads, documentary…" aria-label="Search videos" />
+        <a href="https://www.youtube.com/watch?v=5O0YDHiosD0" target="_blank" rel="noreferrer noopener" class="btn" title="Watch sample on YouTube">YouTube Demo</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Interactive & Dynamic Video Portfolio</h1>
+      <p>Showcasing short-form, long-form, gaming edits, football reels, eCommerce ads, documentary cuts, color grading, anime AMVs, and more. Filter by category, search, and play in a lightbox. Fully responsive and mobile‑friendly.</p>
+    </section>
+
+    <nav class="filters" aria-label="Filter portfolio by category">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="short">Short‑form</button>
+      <button class="chip" data-filter="long">Long‑form</button>
+      <button class="chip" data-filter="gaming">Gaming</button>
+      <button class="chip" data-filter="football">Football</button>
+      <button class="chip" data-filter="ecommerce">eCommerce</button>
+      <button class="chip" data-filter="documentary">Documentary</button>
+      <button class="chip" data-filter="grading">Color Grading</button>
+      <button class="chip" data-filter="anime">Anime</button>
+      <button class="chip" data-filter="ads">Ads</button>
+    </nav>
+
+    <section id="grid" class="grid" aria-live="polite">
+      <!-- Each card: use data-category, data-type (mp4|youtube), and data-src for the lightbox player -->
+
+      <!-- Short‑form (MP4 sample) -->
+      <article class="card" data-category="short" data-type="mp4" data-src="https://www.w3schools.com/html/mov_bbb.mp4" data-title="Short Reel – Big Buck Cut">
+        <div class="thumb" role="button" tabindex="0" aria-label="Play Short Reel – Big Buck Cut">
+          <video preload="metadata" muted playsinline src="https://www.w3schools.com/html/mov_bbb.mp4#t=0.1"></video>
+          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+        </div>
+        <div class="content">
+          <h3 class="title">Short Reel – Big Buck Cut</h3>
+          <div class="meta"><span class="tag">Short‑form</span><span>00:10</span></div>
+        </div>
+      </article>
+
+      <!-- Long‑form (MP4 sample) -->
+      <article class="card" data-category="long" data-type="mp4" data-src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-title="Long‑form – Nature B‑roll">
+        <div class="thumb" role="button" tabindex="0" aria-label="Play Long‑form – Nature B‑roll">
+          <video preload="metadata" muted playsinline src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4#t=0.1"></video>
+          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+        </div>
+        <div class="content">
+          <h3 class="title">Long‑form – Nature B‑roll</h3>
+          <div class="meta"><span class="tag">Long‑form</span><span>01:00</span></div>
+        </div>
+      </article>
+
+      <!-- Gaming (YouTube) -->
+      <article class="card" data-category="gaming" data-type="youtube" data-src="https://www.youtube.com/watch?v=5O0YDHiosD0" data-title="Gaming Montage – Sample">
+        <div class="thumb" role="button" tabindex="0" aria-label="Play Gaming Montage – Sample">
+          <img alt="Gaming montage thumbnail" src="https://i.ytimg.com/vi/5O0YDHiosD0/hqdefault.jpg" />
+          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+        </div>
+        <div class="content">
+          <h3 class="title">Gaming Montage – Sample</h3>
+          <div class="meta"><span class="tag">Gaming</span><span>YouTube</span></div>
+        </div>
+      </article>
+
+      <!-- Football (MP4) -->
+      <article class="card" data-category="football" data-type="mp4" data-src="https://www.w3schools.com/html/movie.mp4" data-title="Football Edit – Fast Cuts">
+        <div class="thumb" role="button" tabindex="0" aria-label="Play Football Edit – Fast Cuts">
+          <video preload="metadata" muted playsinline src="https://www.w3schools.com/html/movie.mp4#t=0.1"></video>
+          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+        </div>
+        <div class="content">
+          <h3 class="title">Football Edit – Fast Cuts</h3>
+          <div class="meta"><span class="tag">Football</span><span>00:30</span></div>
+        </div>
+      </article>
+
+      <!-- eCommerce (YouTube) -->
+      <article class="card" data-category="ecommerce" data-type="youtube" data-src="https://www.youtube.com/watch?v=jNQXAC9IVRw" data-title="eCommerce Ad – Product Reveal">
+        <div class="thumb" role="button" tabindex="0" aria-label="Play eCommerce Ad – Product Reveal">
+          <img alt="Ad thumbnail" src="https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg" />
+          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+        </div>
+        <div class="content">
+          <h3 class="title">eCommerce Ad – Product Reveal</h3>
+          <div class="meta"><span class="tag">eCommerce</span><span>YouTube</span></div>
+        </div>
+      </article>
+
+      <!-- Documentary (MP4) -->
+      <article class="card" data-category="documentary" data-type="mp4" data-src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-title="Documentary – Quiet Moments">
+        <div class="thumb" role="button" tabindex="0" aria-label="Play Documentary – Quiet Moments">
+          <video preload="metadata" muted playsinline src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4#t=0.1"></video>
+          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+        </div>
+        <div class="content">
+          <h3 class="title">Documentary – Quiet Moments</h3>
+          <div class="meta"><span class="tag">Documentary</span><span>01:00</span></div>
+        </div>
+      </article>
+
+      <!-- Color Grading (MP4) -->
+      <article class="card" data-category="grading" data-type="mp4" data-src="https://www.w3schools.com/html/mov_bbb.mp4" data-title="Color Grading – Before & After">
+        <div class="thumb" role="button" tabindex="0" aria-label="Play Color Grading – Before & After">
+          <video preload="metadata" muted playsinline src="https://www.w3schools.com/html/mov_bbb.mp4#t=0.1"></video>
+          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+        </div>
+        <div class="content">
+          <h3 class="title">Color Grading – Before & After</h3>
+          <div class="meta"><span class="tag">Color Grading</span><span>00:10</span></div>
+        </div>
+      </article>
+
+      <!-- Anime AMV (YouTube) -->
+      <article class="card" data-category="anime" data-type="youtube" data-src="https://www.youtube.com/watch?v=C0DPdy98e4c" data-title="Anime AMV – Energy Cut">
+        <div class="thumb" role="button" tabindex="0" aria-label="Play Anime AMV – Energy Cut">
+          <img alt="Anime AMV thumbnail" src="https://i.ytimg.com/vi/C0DPdy98e4c/hqdefault.jpg" />
+          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+        </div>
+        <div class="content">
+          <h3 class="title">Anime AMV – Energy Cut</h3>
+          <div class="meta"><span class="tag">Anime</span><span>YouTube</span></div>
+        </div>
+      </article>
+
+      <!-- Ads (MP4) -->
+      <article class="card" data-category="ads" data-type="mp4" data-src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-title="Ad – Fast Social Cut">
+        <div class="thumb" role="button" tabindex="0" aria-label="Play Ad – Fast Social Cut">
+          <video preload="metadata" muted playsinline src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4#t=0.1"></video>
+          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+        </div>
+        <div class="content">
+          <h3 class="title">Ad – Fast Social Cut</h3>
+          <div class="meta"><span class="tag">Ads</span><span>00:15</span></div>
+        </div>
+      </article>
+
+    </section>
+
+    <footer>© <span id="year"></span> Editkaro.in – Built with HTML, CSS & JavaScript. Videos open in a lightbox.
+    </footer>
+  </div>
+
+  <!-- Floating Action Buttons -->
+  <div class="floating">
+    <a class="fab" href="#top" id="toTop" title="Back to top" aria-label="Back to top">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.59 5.58L20 12l-8-8-8 8z"/></svg>
+    </a>
+    <a class="fab" href="https://wa.me/" target="_blank" rel="noreferrer noopener" title="WhatsApp" aria-label="WhatsApp">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0012.07 0C5.46 0 .1 5.36.1 11.97c0 2.11.55 4.18 1.6 6.01L0 24l6.17-1.6a11.9 11.9 0 005.9 1.58h.01c6.61 0 12.03-5.36 12.03-11.97 0-3.2-1.26-6.2-3.59-8.54zM12.07 22c-1.88 0-3.71-.5-5.31-1.46l-.38-.22-3.66.95.98-3.57-.25-.37A9.94 9.94 0 012.1 11.97C2.1 6.47 6.57 2 12.07 2c2.64 0 5.13 1.03 7 2.9a9.85 9.85 0 012.9 7.07c0 5.5-4.47 9.97-9.9 9.97zm5.57-7.48c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.24-.45-2.36-1.45-.87-.78-1.45-1.74-1.62-2.03-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.08 4.48.71.3 1.26.47 1.7.6.72.23 1.38.2 1.9.12.58-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.18-1.41-.07-.12-.25-.2-.55-.35z"/></svg>
+    </a>
+    <a class="fab" href="mailto:hello@editkaro.in" title="Email" aria-label="Email">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 13.5L2 6h20l-10 7.5zM2 8.5V18h20V8.5l-10 7.5L2 8.5z"/></svg>
+    </a>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="modalTitle">Now Playing</strong>
+        <button id="close" class="chip" style="background:rgba(255,255,255,.08)">Close</button>
+      </div>
+      <div class="modal-body" id="playerWrap"></div>
+    </div>
+  </div>
+
+  <script>
+    const chips = document.querySelectorAll('.chip');
+    const grid = document.getElementById('grid');
+    const search = document.getElementById('search');
+    const modal = document.getElementById('modal');
+    const playerWrap = document.getElementById('playerWrap');
+    const closeBtn = document.getElementById('close');
+    const toTop = document.getElementById('toTop');
+
+    // Year in footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Filtering by chips
+    chips.forEach(ch => ch.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      ch.classList.add('active');
+      const filter = ch.dataset.filter;
+      filterCards(filter, search.value.trim().toLowerCase());
+    }));
+
+    // Search filter
+    search.addEventListener('input', () => {
+      const activeFilter = document.querySelector('.chip.active')?.dataset.filter || 'all';
+      filterCards(activeFilter, search.value.trim().toLowerCase());
+    });
+
+    function filterCards(filter, q){
+      const cards = grid.querySelectorAll('.card');
+      cards.forEach(card => {
+        const matchesFilter = filter === 'all' || card.dataset.category === filter;
+        const title = (card.dataset.title || '').toLowerCase();
+        const matchesSearch = !q || title.includes(q) || card.dataset.category.includes(q);
+        card.style.display = (matchesFilter && matchesSearch) ? 'block' : 'none';
+      });
+    }
+
+    // Card click: open modal and load player
+    grid.addEventListener('click', (e) => {
+      const card = e.target.closest('.card');
+      if(!card) return;
+      openLightbox(card);
+    });
+
+    grid.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){
+        const card = e.target.closest('.card');
+        if(card) openLightbox(card);
+      }
+    });
+
+    function openLightbox(card){
+      const type = card.dataset.type;
+      const src = card.dataset.src;
+      const title = card.dataset.title || 'Now Playing';
+      document.getElementById('modalTitle').textContent = title;
+
+      // Clean previous
+      playerWrap.innerHTML = '';
+
+      if(type === 'youtube'){
+        // Convert standard URL to embed URL and enable autoplay
+        const videoId = (src.match(/[?&]v=([^&#]+)/) || [])[1] || src.split('/').pop();
+        const embed = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+        const iframe = document.createElement('iframe');
+        iframe.setAttribute('src', embed);
+        iframe.setAttribute('title', title);
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+        iframe.setAttribute('allowfullscreen', '');
+        playerWrap.appendChild(iframe);
+      } else {
+        const video = document.createElement('video');
+        video.src = src;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        playerWrap.appendChild(video);
+      }
+
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox(){
+      modal.classList.remove('open');
+      playerWrap.innerHTML = '';
+      document.body.style.overflow = '';
+    }
+
+    closeBtn.addEventListener('click', closeLightbox);
+    modal.addEventListener('click', (e)=>{ if(e.target === modal) closeLightbox(); });
+    window.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeLightbox(); });
+
+    // Back to top
+    toTop.addEventListener('click', (e)=>{ e.preventDefault(); window.scrollTo({top:0, behavior:'smooth'}); });
+  </script>
+</body>
+</html>
